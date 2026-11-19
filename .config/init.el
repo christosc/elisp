@@ -758,10 +758,15 @@ Cap the payload: a whole-buffer yank over SSH/tmux stalls the tty."
   (when (< (length text) 100000)
     (osc52-send-string text)))
 
-;; Activate OSC 52 only on TTY frames; GUI frames use the native
-;; selection mechanism of the OS (e.g., w32 clipboard on Windows).
-(unless (display-graphic-p)
-  (setq interprogram-cut-function #'osc52-copy-to-clipboard))
+;; Per-frame dispatch: OSC 52 on tty frames, native selection on GUI
+;; frames. Decided at kill time, so it is correct in daemon sessions.
+(defun my/interprogram-cut (text)
+  "Copy TEXT via OSC 52 on tty frames, native selection on GUI frames."
+  (if (display-graphic-p)
+      (gui-select-text text)
+    (osc52-copy-to-clipboard text)))
+
+(setq interprogram-cut-function #'my/interprogram-cut)
 
 (setq select-enable-clipboard t)
 
@@ -932,7 +937,8 @@ locally.  Returns nil elsewhere, leaving the normal Imenu path intact."
  ;; Your init file should contain only one such instance.
  ;; If there is more than one, they won't work right.
  '(c-ts-indent-offset 4 nil nil "Customized with use-package c-ts-mode")
- '(package-selected-packages nil))
+ '(package-selected-packages
+   '(eat imenu-list jira-markup-mode kkp marginalia markdown-mode orderless tramp-hlo yang-mode)))
 
 (custom-set-faces
  ;; custom-set-faces was added by Custom.
