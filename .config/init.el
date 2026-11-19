@@ -37,6 +37,10 @@
           (lambda ()
             (setq gc-cons-threshold (* 64 1024 1024))))
 
+;; Keep Customize's machine-local state out of the version-controlled init.el.
+(setq custom-file (locate-user-emacs-file "custom.el"))
+(load custom-file 'noerror 'nomessage)
+
 ;; ============================================================
 ;; Native Compilation
 ;; ============================================================
@@ -424,7 +428,7 @@ Skip remote buffers: the extra LSP traffic is not worth 200 ms RTT."
 ;;(setq c-ts-mode-indent-offset 4)
 
 (use-package c-ts-mode
-  :ensure nil
+  :ensure t
   :custom
   (c-ts-mode-indent-offset 4)
   )
@@ -519,7 +523,7 @@ imenu-list shows collapsible kind headers."
   (imenu-list-position 'right))
 
 (use-package desktop
-  :ensure nil
+  :ensure t
   :if (and (display-graphic-p) (not (daemonp)))
   :custom
   (desktop-restore-eager 5)
@@ -930,22 +934,6 @@ locally.  Returns nil elsewhere, leaving the normal Imenu path intact."
 ;; ============================================================
 ;; Customize (managed by Emacs — keep at the bottom)
 ;; ============================================================
-
-(custom-set-variables
- ;; custom-set-variables was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- '(c-ts-indent-offset 4 nil nil "Customized with use-package c-ts-mode")
- '(package-selected-packages
-   '(eat imenu-list jira-markup-mode kkp marginalia markdown-mode orderless tramp-hlo yang-mode)))
-
-(custom-set-faces
- ;; custom-set-faces was added by Custom.
- ;; If you edit it by hand, you could mess it up, so be careful.
- ;; Your init file should contain only one such instance.
- ;; If there is more than one, they won't work right.
- )
 
 (provide 'init)
 ;;; init.el ends here
