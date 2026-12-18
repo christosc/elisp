@@ -206,7 +206,7 @@ Skip remote buffers: the extra LSP traffic is not worth 200 ms RTT."
 
 ;; A .project.el or .projectile file marks a project root for project.el,
 ;; which means xref-find-references and friends know where to look.
-(setq project-vc-extra-root-markers '(".hg" ".git" ".project.el" ".projectile"))
+(setq project-vc-extra-root-markers '(".project.el" ".projectile"))
 
 ;; Remote project detection χωρὶς vc: τὸ vc-ignore-dir-regexp exclusion
 ;; (ἀπαραίτητο γιὰ τὸ save) μπλοκάρει καὶ τὸ project-try-vc μαζὶ μὲ τὰ
@@ -217,7 +217,8 @@ Skip remote buffers: the extra LSP traffic is not worth 200 ms RTT."
                          (locate-dominating-file dir ".git"))))
       (cons 'transient root))))
 
-(add-hook 'project-find-functions #'my/project-remote-by-marker)
+(with-eval-after-load 'project
+  (add-hook 'project-find-functions #'my/project-remote-by-marker))
 
 ;; ============================================================
 ;; Xref
