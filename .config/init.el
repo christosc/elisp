@@ -132,6 +132,8 @@ Skip remote buffers: the extra LSP traffic is not worth 200 ms RTT."
 (setopt eldoc-documentation-strategy #'eldoc-documentation-default)  ; πρώτη ποὺ ἀπαντᾶ, στοπ
 (setopt eldoc-echo-area-use-multiline-p nil)                          ; μία γραμμή, χωρὶς resize
 
+(add-to-list 'custom-theme-load-path
+             (expand-file-name "themes" user-emacs-directory))
 (load-theme 'nvim-dark t)
 
 ;; Tame the bell — only ring on genuine errors, not on minibuffer aborts.
