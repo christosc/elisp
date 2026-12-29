@@ -1011,8 +1011,54 @@ With a prefix argument (C-u), prompt for a specific revision."
 ;; Under the standard VC prefix (C-x v V):
 (define-key vc-prefix-map (kbd "V") #'my/vc-vdiff)
 
+;;============================================================
+
+(defun my/vc-dir-hide-unregistered ()
+  "Hide `unregistered' (untracked) files and empty dirs from `*vc-dir*'."
+  (interactive)
+  (unless (derived-mode-p 'vc-dir-mode)
+    (user-error "Not in a vc-dir buffer"))
+  (let ((inhibit-read-only t)
+        (first (ewoc-nth vc-ewoc 0))
+        (crt (ewoc-nth vc-ewoc -1))
+        (hidden 0)
+        (entry-path (lambda (fi)
+                      (let ((d (vc-dir-fileinfo->directory fi)))
+                        (expand-file-name
+                         (if (stringp d) d (vc-dir-fileinfo->name fi)))))))
+    (while (and crt (not (eq crt first)))
+      (let* ((data (ewoc-data crt))
+             (dir (vc-dir-fileinfo->directory data))
+             (next (ewoc-next vc-ewoc crt))
+             (prev (ewoc-prev vc-ewoc crt)))
+        (cond
+         (dir
+          (when (or (not next)
+                    (not (string-prefix-p
+                          (file-name-as-directory (funcall entry-path data))
+                          (funcall entry-path (ewoc-data next)))))
+            (ewoc-delete vc-ewoc crt)))
+         ((eq (vc-dir-fileinfo->state data) 'unregistered)
+          (ewoc-delete vc-ewoc crt)
+          (setq hidden (1+ hidden))))
+        (setq crt prev)))
+    (message "Hid %d unregistered file(s)." hidden)))
+
+(with-eval-after-load 'vc-dir
+  (keymap-set vc-dir-mode-map "H" #'my/vc-dir-hide-unregistered))
+
 ;; =========================================================
 
+;; Scroll one line at a time instead of jumping half a screen
+(setq scroll-conservatively 101)
+
+;; Keep 5 lines of context above/below point (like Neovim's scrolloff = 5)
+(setq scroll-margin 5)
+
+;; Keep cursor screen position steady on C-v / M-v page scrolls
+(setq scroll-preserve-screen-position t)
+
+;; ==========================================================
 (provide 'init)
 ;;; init.el ends here
 
